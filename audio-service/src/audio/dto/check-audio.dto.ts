@@ -1,4 +1,5 @@
-// DTO cho POST /audio/check - CHI DOC cache, KHONG goi AI, dung cho MEMBER tra cuu audio da co san.
+// DTO for POST /audio/check - READ-ONLY cache lookup, never calls the AI
+// provider. Used by regular members to find audio that already exists.
 import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
 
 export class CheckAudioDto {

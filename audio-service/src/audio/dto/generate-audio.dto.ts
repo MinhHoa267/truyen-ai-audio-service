@@ -1,16 +1,18 @@
-// DTO (Data Transfer Object): mo ta "hinh dang" du lieu ma client phai gui len
-// khi goi API tao audio. Dung class-validator de Nest tu dong kiem tra du lieu.
+// DTO (Data Transfer Object): describes the exact shape of data the client
+// must send when requesting audio generation. Uses class-validator so Nest
+// validates the payload automatically before it reaches the controller.
 import { IsIn, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
 
-// Danh sach giong doc duoc ho tro.
-// - 30 giong chinh thuc cua Google Gemini TTS (nha cung cap AI dang dung mac dinh)
-// - Giu lai cac giong FPT.AI / Edge cu de tuong thich nguoc, phong khi doi lai provider khac
+// Supported voice IDs.
+// - The 30 official Google Gemini TTS voices (the AI provider currently used by default)
+// - Legacy FPT.AI / Edge voice names kept for backward compatibility, in case the
+//   provider is switched back later
 export const SUPPORTED_VOICES = [
-  // ===== Giong chinh thuc cua Google Gemini TTS (dung mac dinh) =====
+  // ===== Official Google Gemini TTS voices (used by default) =====
   'Zephyr',
   'Puck',
   'Charon',
-  'Kore', // mac dinh
+  'Kore', // default
   'Fenrir',
   'Leda',
   'Orus',
@@ -38,7 +40,7 @@ export const SUPPORTED_VOICES = [
   'Sadaltager',
   'Sulafat',
 
-  // ===== (Tuong thich nguoc) giong cua FPT.AI - chi dung neu doi lai FptTtsProvider =====
+  // ===== (Backward compatibility) FPT.AI voices - only used if switched back to FptTtsProvider =====
   'banmai',
   'lannhi',
   'leminh',
@@ -47,18 +49,18 @@ export const SUPPORTED_VOICES = [
   'giahuy',
   'linhsan',
 
-  // ===== (Tuong thich nguoc) giong kieu Microsoft Edge - chi dung neu doi lai EdgeTtsProvider =====
+  // ===== (Backward compatibility) Microsoft Edge-style voices - only if switched back to EdgeTtsProvider =====
   'vi-VN-HoaiMyNeural',
   'vi-VN-NamMinhNeural',
 ] as const;
 
 export class GenerateAudioDto {
-  @IsString() // Phai la kieu chuoi
-  @IsNotEmpty() // Khong duoc de trong
-  @MaxLength(20000) // Gioi han do dai van ban 1 lan goi, tranh qua tai
-  text!: string; // Noi dung chuong truyen can doc
+  @IsString() // Must be a string
+  @IsNotEmpty() // Must not be empty
+  @MaxLength(20000) // Caps text length per call to avoid overload
+  text!: string; // The chapter text to read aloud
 
-  @IsOptional() // Co the bo trong, se dung gia tri mac dinh
-  @IsIn(SUPPORTED_VOICES) // Chi duoc chon 1 trong cac giong da khai bao o tren
-  voiceId?: (typeof SUPPORTED_VOICES)[number]; // Ma giong doc, vi du "Kore"
+  @IsOptional() // May be omitted, falls back to the default voice
+  @IsIn(SUPPORTED_VOICES) // Must be one of the declared voices above
+  voiceId?: (typeof SUPPORTED_VOICES)[number]; // Voice ID, e.g. "Kore"
 }

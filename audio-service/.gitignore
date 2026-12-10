@@ -1,4 +1,6 @@
 node_modules/
 dist/
-storage/
+# Anchored to repo root: only ignores the generated local-disk audio files
+# (storage/public/...), NOT src/storage/ which holds real source code.
+/storage/
 .env
